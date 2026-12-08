@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grammar Dungeon: The Monster Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Lilita+One&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3e3b8;--pn:#fff6dc;--tx:#2b1b12;--mu:#7a5a2a;--ink:#2b1b12;--wd:#8a5a2b;--gd:#f2b134;--rd:#d6452d;--ln:#e3d29c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1740;--pn:#2b2559;--tx:#f6ecd0;--mu:#cdb98a;--ln:#453d7d}}
+:root[data-theme="dark"]{--bg:#1b1740;--pn:#2b2559;--tx:#f6ecd0;--mu:#cdb98a;--ln:#453d7d}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:500 16px/1.4 Fredoka,"Trebuchet MS",sans-serif}
+h1,.hd{font-family:"Lilita One",Impact,sans-serif;font-weight:400}
+header{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:.8rem 1rem}
+.ban{background:var(--wd);border:3px solid var(--ink);border-radius:14px;box-shadow:3px 4px 0 var(--ink);padding:.2rem 1.1rem}
+h1{margin:0;font-size:clamp(1.5rem,4vw,2.3rem);color:var(--gd);text-shadow:2px 3px 0 var(--ink)}
+.sub{margin:0;color:var(--mu)}
+.wrap{display:grid;gap:1rem;padding:0 1rem 1.5rem;max-width:1250px;margin:auto}
+@media(min-width:960px){.wrap{grid-template-columns:minmax(0,1fr) 23rem}}
+#board{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:.55rem;align-self:start}
+.tile{position:relative;background:var(--z);border:3px solid var(--ink);border-radius:14px;box-shadow:3px 4px 0 var(--ink);padding:.3rem .3rem .25rem;color:#2b1b12;text-align:center;display:flex;flex-direction:column;align-items:center;min-height:7.2rem;transition:transform .2s}
+.tile.cur{transform:translateY(-4px);outline:4px solid var(--gd);outline-offset:2px}
+.tile.boss{border-color:var(--gd);border-width:4px}
+.num{position:absolute;left:-8px;top:-9px;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--d);color:#fff;border:2px solid var(--ink);font:400 .95rem/1.5rem "Lilita One",sans-serif}
+.art svg{width:min(4.6rem,100%);height:auto;display:block}
+.nm{font:400 .8rem/1 "Lilita One",sans-serif;margin-top:.1rem}
+.bar{width:88%;height:.95rem;background:#fff6dc;border:2px solid var(--ink);border-radius:8px;margin-top:.2rem;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--rd);transition:width .5s}
+.bar small{position:absolute;inset:0;font:600 .65rem/.8rem Fredoka,sans-serif;color:#2b1b12}
+.tok{display:flex;gap:2px;min-height:1.3rem;margin-top:.15rem}
+.tok span{width:1.25rem;height:1.25rem;border-radius:50%;border:2px solid var(--ink);color:#fff;font:400 .75rem/1rem "Lilita One",sans-serif;text-shadow:1px 1px 0 var(--ink)}
+.tile.dead{filter:grayscale(1);opacity:.5}
+.start{position:absolute;right:-4px;bottom:-9px;background:var(--wd);color:var(--gd);border:2px solid var(--ink);border-radius:8px;padding:0 .4rem;font:400 .75rem/1.2rem "Lilita One",sans-serif}
+@media(max-width:620px){.nm{display:none}.art svg{width:min(3.1rem,100%)}.tile{min-height:5.4rem;padding:.2rem}.bar small{font-size:.55rem}.num{left:-6px;top:-8px}}
+.tile .art svg,#mon svg{animation:bob 2.2s ease-in-out infinite}.tile:nth-child(odd) .art svg{animation-delay:-1.1s}.tile.dead .art svg{animation:none}@keyframes bob{50%{transform:translateY(-3px)}}
+.pop{position:absolute;left:30%;top:25%;font:400 1.7rem "Lilita One",sans-serif;color:#fff;text-shadow:2px 2px 0 var(--rd),-1px -1px 0 var(--ink);animation:up 1s forwards;pointer-events:none;z-index:3}@keyframes up{to{transform:translateY(-2.6rem) scale(1.3);opacity:0}}
+.flash{animation:fl .5s}@keyframes fl{30%{filter:brightness(1.6) saturate(1.5);transform:scale(1.06)}}
+.fire{color:var(--rd);font-family:"Lilita One",sans-serif}
+.tok span{padding:2px}.tok span svg{display:block;width:100%;height:100%}.chip svg{width:1rem;height:1rem;vertical-align:-3px;margin-right:.3rem}
+.pr{display:flex;gap:.4rem;margin:.4rem 0}.pr input,.pr select{font:600 1rem Fredoka,sans-serif;padding:.4rem;border:3px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);min-width:0}.pr input{flex:1}
+.bdg{display:inline-block;background:var(--gd);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:0 .5rem;margin:.25rem .25rem 0 0;font:400 .8rem "Lilita One",sans-serif}.ov ul{padding-left:1.1rem;text-align:left;font-size:.9rem}
+.cf{position:fixed;top:-1rem;width:.6rem;height:.9rem;z-index:20;animation:fall 2.4s linear forwards}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+aside{display:grid;gap:.8rem;align-content:start}
+.pn{background:var(--pn);border:3px solid var(--ink);border-radius:14px;box-shadow:3px 4px 0 var(--ink);padding:.8rem}
+#pl{display:flex;gap:.4rem;flex-wrap:wrap}
+.chip{border:2px solid var(--ink);border-radius:999px;padding:.05rem .7rem;color:#fff;font-size:.85rem;text-shadow:1px 1px 0 var(--ink);opacity:.55}
+.chip.on{opacity:1;box-shadow:0 0 0 3px var(--gd)}
+#stg{display:flex;gap:.8rem;align-items:center}
+#stg svg{width:6.2rem;height:auto;flex:none}
+#stg h2{margin:0;font-size:1.4rem}
+.hearts{display:flex;flex-wrap:wrap;gap:1px;color:var(--rd);font-size:1.05rem;line-height:1.1}
+.hearts s{text-decoration:none;opacity:.22}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-6px) rotate(-3deg)}75%{transform:translateX(6px) rotate(3deg)}}
+.btn,.opt,.ghost{font:600 1rem Fredoka,sans-serif;border:3px solid var(--ink);border-radius:12px;padding:.55rem 1rem;cursor:pointer;color:var(--ink)}
+.btn{background:var(--gd);box-shadow:0 3px 0 var(--ink)}.btn:active{transform:translateY(3px);box-shadow:none}
+.btn:disabled{opacity:.5}
+.opt{display:block;width:100%;text-align:left;background:#fff;margin-top:.45rem;box-shadow:0 3px 0 var(--ink)}.opt b{margin-right:.5rem;font-family:"Lilita One",sans-serif}
+.ghost{background:transparent;color:var(--tx);border-width:2px;border-style:dashed;margin-top:.5rem;padding:.3rem .8rem;font-size:.85rem}
+:focus-visible{outline:3px solid #3a86c8;outline-offset:2px}
+.qh{margin:-.8rem -.8rem .6rem;padding:.4rem .8rem;border-radius:11px 11px 0 0;color:#fff;font:400 1.05rem "Lilita One",sans-serif;display:flex;align-items:center;gap:.5rem;border-bottom:3px solid var(--ink)}
+.qn{background:#fff;color:var(--ink);border-radius:50%;width:1.8rem;height:1.8rem;display:grid;place-items:center;border:2px solid var(--ink)}
+.ty{color:var(--mu);font-size:.85rem;margin:0}
+.qt{font-size:1.3rem;font-weight:600;margin:.2rem 0 .4rem;white-space:pre-line}
+#ti{width:100%;font:600 1.1rem Fredoka,sans-serif;padding:.5rem;border:3px solid var(--ink);border-radius:10px;margin-bottom:.6rem;background:#fff;color:var(--ink)}
+.good{color:#2f8a3c;font:400 1.4rem "Lilita One",sans-serif;margin:0}.bad{color:var(--rd);font:400 1.4rem "Lilita One",sans-serif;margin:0}
+#die{width:4.2rem;height:4.2rem;margin:.4rem 0}
+#log{margin:0;padding:0;list-style:none;color:var(--mu);font-size:.9rem}
+.ov{position:fixed;inset:0;background:rgba(20,15,50,.8);display:grid;place-items:center;padding:1rem;z-index:9;overflow:auto}
+.ov .pn{max-width:30rem;text-align:center}.ov h1{font-size:2.4rem}
+.cnt{display:flex;gap:.5rem;justify-content:center;margin:.5rem 0 1rem}
+.cnt button{width:3rem;height:3rem;font:400 1.4rem "Lilita One",sans-serif;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);cursor:pointer}
+.cnt button.on{background:var(--gd);box-shadow:0 0 0 3px var(--ink)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div class="ban"><h1>Grammar Dungeon</h1></div><p class="sub">The Monster Quest: answer, roll, beat the Dragon.</p><button class="ghost" style="margin:0 0 0 auto" onclick="mu=!mu;this.textContent=mu?'Sound: off':'Sound: on'">Sound: on</button></header>
+<div class="wrap">
+<div id="board" aria-label="Dungeon board"></div>
+<aside>
+<div class="pn" id="pl"></div>
+<div class="pn" id="stg"></div>
+<div class="pn" id="act" aria-live="polite"></div>
+<ul class="pn" id="log"></ul>
+<button class="ghost" id="fin" onclick="fin(this)">End game and see results</button>
+</aside></div>
+<div class="ov" id="ov"><div class="pn">
+<h1 style="color:var(--gd);text-shadow:2px 3px 0 var(--ink)">Grammar Dungeon</h1>
+<p>Defeat the monsters. Master the grammar. Save the dungeon.</p>
+<p style="text-align:left">Each turn you can answer up to 3 quest cards. Every correct answer lets you roll the die, and the number is the damage. Beat the monster to move forward. Three wrong answers send you back one square. Monster HP is shared by all players. Get 3 correct answers in a row for +1 bonus damage.</p>
+<p class="hd" style="margin:.3rem 0 0;font-size:1.2rem">How many players?</p>
+<div class="cnt" id="cnt"></div><div id="pf"></div>
+<button class="btn" onclick="start()">Start the quest</button><p class="ty" id="cr" style="margin:.8rem 0 0"></p></div></div>
+<script>
+const ik="#2b1b12",$=s=>document.querySelector(s),MC="Multiple choice";
+const E=(x,y,w,h,f,s=3)=>`<ellipse cx="${x}" cy="${y}" rx="${w/2}" ry="${h/2}" fill="${f}" ${s?`stroke="${ik}" stroke-width="${s}"`:""}/>`;
+const P=(p,f,s=3)=>`<polygon points="${p}" fill="${f}" stroke="${ik}" stroke-width="${s}" stroke-linejoin="round"/>`;
+const R=(x,y,w,h,f,r=5,s=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${s?`stroke="${ik}" stroke-width="${s}"`:""}/>`;
+const B=d=>`<path d="${d}" stroke="${ik}" stroke-width="4" stroke-linecap="round" fill="none"/>`;
+const eyes=(y,c,w=13,h=10)=>E(37,y,w,h,c,2)+E(63,y,w,h,c,2)+E(37,y,4,h-2,ik,0)+E(63,y,4,h-2,ik,0);
+const brows=y=>B(`M28 ${y}L45 ${y+6}`)+B(`M72 ${y}L55 ${y+6}`);
+const teeth=(y,xs)=>xs.map(x=>P(`${x},${y} ${x+6},${y} ${x+3},${y+7}`,"#fff",1)).join("");
+const ART={
+slime:()=>E(50,84,60,13,"#4fa832",2)+`<path d="M50 10C46 28 20 46 22 68C24 84 76 84 78 68C80 46 54 28 50 10Z" fill="#6fcb4a" stroke="${ik}" stroke-width="3"/>`+E(40,62,15,17,"#fff",2)+E(60,62,15,17,"#fff",2)+E(41,64,6,9,ik,0)+E(61,64,6,9,ik,0)+E(50,77,10,6,ik,0),
+goblin:()=>P("14,52 36,38 36,64","#7db84a")+P("86,52 64,38 64,64","#7db84a")+E(50,54,56,54,"#7db84a")+eyes(48,"#ffe45e")+brows(36)+P("50,52 44,64 56,64","#5e9a34",2)+R(33,68,34,10,ik,4,0)+teeth(68,[36,58]),
+skeleton:()=>E(50,44,60,56,"#f2ebd9")+R(30,68,40,20,"#f2ebd9",6)+E(37,44,17,20,ik,0)+E(63,44,17,20,ik,0)+E(37,46,5,5,"#ff5a4a",0)+E(63,46,5,5,"#ff5a4a",0)+P("50,54 45,63 55,63",ik,0)+B("M42 70V84")+B("M50 70V84")+B("M58 70V84"),
+orc:()=>P("12,50 34,40 32,62","#5e9140")+P("88,50 66,40 68,62","#5e9140")+E(50,54,66,60,"#5e9140")+R(20,34,60,9,"#8a5a2b",3,2)+E(50,38.5,6,6,"#f2b134",0)+eyes(50,"#ffe45e",11,9)+brows(40)+E(50,61,14,10,"#4a7a30",2)+R(30,70,40,9,ik,4,0)+P("33,72 43,72 38,58","#fff",2)+P("57,72 67,72 62,58","#fff",2),
+knight:()=>P("50,4 40,24 60,24","#d6452d")+R(22,18,56,72,"#7c8798",20)+R(47,24,6,34,"#a7b1c2",0,0)+R(28,44,44,16,"#151922",4,0)+E(40,52,10,5,"#ff4d3a",0)+E(60,52,10,5,"#ff4d3a",0)+R(30,70,40,13,"#6b7586",4,2)+B("M42 72V81")+B("M50 72V81")+B("M58 72V81"),
+mini:()=>P("20,44 34,6 48,34","#f4e3b1")+P("80,44 66,6 52,34","#f4e3b1")+E(50,58,66,56,"#6d4aa0")+R(34,30,32,6,"#f2b134",2,2)+P("36,30 41,18 46,30","#f2b134",2)+P("47,30 50,16 53,30","#f2b134",2)+P("54,30 59,18 64,30","#f2b134",2)+eyes(55,"#ffd23f",14,10)+brows(43)+R(30,70,40,12,ik,4,0)+teeth(70,[34,44,54,62]),
+dragon:()=>P("4,26 32,54 18,84","#9e2a1f")+P("96,26 68,54 82,84","#9e2a1f")+P("28,36 36,4 46,32","#f4e3b1")+P("72,36 64,4 54,32","#f4e3b1")+E(50,48,58,52,"#d6452d")+R(31,54,38,28,"#e8683f",11)+E(43,66,4,3,ik,0)+E(57,66,4,3,ik,0)+eyes(42,"#ffd23f")+brows(30)+teeth(81,[36,58])};
+const art=k=>`<svg viewBox="0 0 100 100" aria-hidden="true">${ART[k]()}</svg>`;
+const M=[["Slime",2,"slime","🟢"],["Goblin",3,"goblin","👺"],["Skeleton",5,"skeleton","💀"],["Slime",2,"slime","🟢"],["Orc",7,"orc","👹"],["Goblin",3,"goblin","👺"],["Skeleton",5,"skeleton","💀"],["Dark Knight",10,"knight","🛡"],["Orc",7,"orc","👹"],["Skeleton",5,"skeleton","💀"],["Goblin",3,"goblin","👺"],["Dark Knight",10,"knight","🛡"],["Orc",7,"orc","👹"],["Mini Boss",12,"mini","😈"],["Dragon",15,"dragon","🐉"]];
+const Z=[["#a8d08d","#3e7d32"],["#c9b8e8","#6a4c9c"],["#b5c0d0","#4a5a78"],["#f4a48b","#b3261e"]],zone=n=>n<5?0:n<9?1:n<14?2:3;
+const PC=["#d6452d","#3a86c8","#3fa34d","#c98a0a"],TN=[["Simple present","#3fa34d"],["Simple past","#7b5ea7"],["Simple future","#e8862b"]];
+const Q=[
+[0,MC,"My brother ____ football every Sunday.",["play","plays","played"],1],
+[0,MC,"They ____ to school by bus.",["go","goes","will go"],0],
+[0,MC,"She ____ breakfast at six o’clock.",["have","has","having"],1],
+[0,"Complete the sentence","Rina ____ (not like) spicy food.",0,["does not like","doesn’t like"]],
+[0,MC,"____ your father work in a bank?",["Do","Does","Is"],1],
+[0,MC,"Water ____ at 100°C.",["boil","boils","boiled"],1],
+[0,"Fix the mistake","He don’t watch TV in the morning.",0,["He doesn’t watch TV in the morning."]],
+[0,"Arrange the words","always / I / my homework / do / after school",0,["I always do my homework after school."]],
+[0,"Make a question","You like fried rice. → ____?",0,["Do you like fried rice?"]],
+[1,MC,"Yesterday, I ____ my grandmother.",["visit","visited","will visit"],1],
+[1,MC,"We ____ to the beach last holiday.",["go","goes","went"],2],
+[1,"Complete the sentence","She ____ (buy) a new bag last week.",0,["bought"]],
+[1,MC,"____ you do your homework last night?",["Do","Did","Were"],1],
+[1,MC,"They didn’t ____ to the party yesterday.",["come","came","comes"],0],
+[1,"Fix the mistake","I eat noodles yesterday.",0,["I ate noodles yesterday."]],
+[1,"Complete the sentence","My mother ____ (cook) fried chicken last night.",0,["cooked"]],
+[1,"Make it negative","He played badminton yesterday. → ____.",0,["He didn’t play badminton yesterday."]],
+[2,MC,"Tomorrow, I ____ my friend.",["visit","visited","will visit"],2],
+[2,MC,"Look at the dark clouds! It ____ rain soon.",["will","did","does"],0],
+[2,"Complete the sentence","We ____ (play) football next Sunday.",0,["will play"]],
+[2,MC,"She will ____ a book tomorrow.",["buys","buy","bought"],1],
+[2,"Fix the mistake","They will went to Bali next month.",0,["They will go to Bali next month."]],
+[2,"Make a question","She will join the English club. → ____?",0,["Will she join the English club?"]],
+[2,MC,"I will not ____ late tomorrow.",["am","be","was"],1],
+[2,"Boss quest: mixed tenses","Last Sunday, Dina ____ (clean) her room. Next Sunday, she ____ (clean) the kitchen.",0,["cleaned; will clean","cleaned and will clean"]],
+[0,MC,"My sister ____ to school by motorbike.",["go","goes","going"],1],
+[0,"Complete the sentence","The students ____ (study) English every Monday.",0,["study"]],
+[0,"Fix the mistake","She go to the market every morning.",0,["She goes to the market every morning."]],
+[0,"Arrange the words","usually / my father / coffee / drinks / in the morning",0,["My father usually drinks coffee in the morning."]],
+[0,"Make it negative","They play basketball on Friday. → ____.",0,["They don’t play basketball on Friday.","They do not play basketball on Friday."]],
+[1,MC,"She ____ a letter to her friend last night.",["write","wrote","writes"],1],
+[1,"Complete the sentence","The children ____ (not do) their homework yesterday.",0,["did not do","didn’t do"]],
+[1,"Fix the mistake","He didn’t went to school yesterday.",0,["He didn’t go to school yesterday."]],
+[1,"Arrange the words","bought / yesterday / a / new / I / phone",0,["I bought a new phone yesterday."]],
+[1,"Make a question","You watched a movie last night. → ____?",0,["Did you watch a movie last night?"]],
+[2,MC,"Next week, my class ____ a trip to the museum.",["have","will have","having"],1],
+[2,MC,"I think it ____ sunny tomorrow.",["will be","was","is"],0],
+[2,"Complete the sentence","My parents ____ (visit) my grandmother next month.",0,["will visit"]],
+[2,"Make it negative","She will come to the party. → ____.",0,["She will not come to the party.","She won’t come to the party."]],
+[2,"Boss quest: mixed tenses","Yesterday, Budi ____ (wash) his motorbike. Tomorrow, he ____ (wash) the car. Every Sunday, he ____ (wash) his clothes.",0,["washed; will wash; washes","washed, will wash, and washes"]]];
+const norm=s=>s.toLowerCase().replace(/’/g,"'").replace(/n't\b/g," not").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let AC,mu=0;const snd=(f,d=.12,t="square",g=.06)=>{if(mu)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),v=AC.createGain(),n=AC.currentTime;o.type=t;o.frequency.value=f;v.gain.setValueAtTime(g,n);v.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(v);v.connect(AC.destination);o.start();o.stop(n+d)}catch(e){}},seq=(a,d=.11)=>a.forEach((f,i)=>setTimeout(()=>snd(f,d),i*d*900));
+const SF={ok:()=>seq([523,659,784]),no:()=>seq([200,150],.18),hit:()=>snd(110,.2,"sawtooth",.1),win:()=>seq([523,659,784,1047,1319],.15)};
+function conf(){for(let i=0;i<40;i++){const c=document.createElement("i");c.className="cf";c.style.cssText=`left:${Math.random()*100}vw;background:${PC[i%4]};animation-delay:${Math.random()*.8}s`;document.body.append(c);setTimeout(()=>c.remove(),3500)}}
+function pop(sq,t){const e=$("#t"+sq);e.classList.add("flash");e.insertAdjacentHTML("beforeend",`<b class="pop">${t}</b>`);setTimeout(()=>{e.classList.remove("flash");const p=e.querySelector(".pop");if(p)p.remove()},1000)}
+let S,np=2;
+const act=h=>$("#act").innerHTML=h,nm=i=>(S&&S.nm&&S.nm[i])||"Player "+(i+1);
+const CL=["Knight","Mage","Rogue","Archer"],IC=["M12 2L21 5V12C21 17 17 21 12 23C7 21 3 17 3 12V5Z","M12 2L15 9L22 9.5L16.5 14L18.5 21.5L12 17.5L5.5 21.5L7.5 14L2 9.5L9 9Z","M12 1L19 12L12 23L5 12Z","M12 2L22 21L12 16L2 21Z"],ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}" fill="#fff" stroke="${ik}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+function setN(n){np=n;[...$("#cnt").children].forEach((b,i)=>b.classList.toggle("on",i+1==n));$("#pf").innerHTML=Array.from({length:n},(_,i)=>`<div class="pr"><input id="pn${i}" maxlength="14" placeholder="Player ${i+1} name" aria-label="Player ${i+1} name"><select id="pc${i}" aria-label="Player ${i+1} class">${CL.map((c,k)=>`<option value="${k}"${k==i%4?" selected":""}>${c}</option>`).join("")}</select></div>`).join("")}
+const CREDIT="";
+function fin(b){if(!S)return;if(!b.dataset.s){b.dataset.s=1;b.textContent="Click again to end the game";setTimeout(()=>{b.dataset.s="";b.textContent="End game and see results"},3000);return}over()}
+function over(){const o=$("#ov");o.style.display="grid";o.innerHTML=`<div class="pn"><h1 style="color:var(--gd);text-shadow:2px 3px 0 var(--ink)">Quest results</h1>${res(-1)}<button class="btn" style="margin-top:1rem" onclick="location.reload()">Play again</button> <button class="ghost" onclick="$('#ov').style.display='none'">Back to the game</button></div>`}
+function res(T){const mx=a=>Math.max(...a),bd=i=>{const b=[];if(i==T)b.push("Dragon Slayer");if(S.bs[i]>=3)b.push("Streak Master");if(S.tot[i]>=5&&S.ok[i]/S.tot[i]>=.8)b.push("Sharpshooter");if(S.dm[i]>0&&S.dm[i]==mx(S.dm))b.push("Heavy Hitter");if(S.kl[i]>0&&S.kl[i]==mx(S.kl))b.push("Monster Slayer");return b.map(x=>`<span class="bdg">${x}</span>`).join("")},ms=[...new Map(S.ms.map(m=>[m[1],m])).values()].slice(0,8);
+return`<div style="text-align:left">`+S.nm.map((n,i)=>`<div class="pn" style="margin:.5rem 0;padding:.5rem"><span class="chip on" style="background:${PC[i]}">${ico(S.cl[i])}${n}</span><p style="margin:.3rem 0 0">${S.ok[i]}/${S.tot[i]} correct (${S.tot[i]?Math.round(S.ok[i]/S.tot[i]*100):0}%) · ${S.dm[i]} damage · ${S.kl[i]} defeated · best streak ${S.bs[i]}</p>${bd(i)}</div>`).join("")+`<h2 class="hd" style="margin:.8rem 0 0">Review your mistakes</h2>`+(ms.length?`<ul>${ms.map(m=>`<li>${m[1]}<br><b>${m[2]}</b> (${m[0]})</li>`).join("")}</ul>`:`<p>No mistakes. Perfect run!</p>`)+`</div>`}
+$("#cnt").innerHTML=[1,2,3,4].map(n=>`<button class="${n==2?"on":""}" onclick="setN(${n})">${n}</button>`).join("");
+setN(2);if(CREDIT)$("#cr").textContent="Developed by "+CREDIT;$("#board").innerHTML=M.map((m,i)=>{const n=i+1,r=n<=5?3:n<=10?2:1,c=n<=5?n:n<=10?11-n:n-10,z=Z[zone(n)];
+return`<div class="tile${n==15?" boss":""}" id="t${n}" style="grid-row:${r};grid-column:${c};--z:${z[0]};--d:${z[1]}"><b class="num">${n}</b>${n==1?'<span class="start">START</span>':""}<div class="art" data-e="${m[3]}">${art(m[2])}</div><div class="nm">${m[0]}</div><div class="bar"><i></i><small></small></div><div class="tok"></div></div>`}).join("");
+function start(){S={nm:[...Array(np)].map((_,i)=>($("#pn"+i).value.trim().replace(/[<>&"]/g,"")||"Player "+(i+1)).slice(0,14)),cl:[...Array(np)].map((_,i)=>+$("#pc"+i).value),tot:Array(np).fill(0),ok:Array(np).fill(0),dm:Array(np).fill(0),kl:Array(np).fill(0),bs:Array(np).fill(0),ms:[],st:Array(np).fill(0),pos:Array(np).fill(1),hp:M.map(m=>m[1]),turn:0,att:0,wrong:0,deck:[],log:[]};$("#ov").hidden=true;$("#ov").style.display="none";$("#pl").innerHTML=S.pos.map((_,i)=>`<span class="chip" style="background:${PC[i]}" id="c${i}"></span>`).join("");beginTurn()}
+function paint(){const T=S.turn,sq=S.pos[T];
+M.forEach((m,i)=>{const n=i+1,t=$("#t"+n),h=S.hp[i];t.classList.toggle("dead",h==0);t.classList.toggle("cur",n==sq);t.querySelector(".bar i").style.width=h/m[1]*100+"%";t.querySelector("small").textContent=h==0?"defeated":h+" / "+m[1]+" HP";
+t.querySelector(".tok").innerHTML=S.pos.map((p,k)=>p==n?`<span style="background:${PC[k]}" title="${nm(k)}">${ico(S.cl[k])}</span>`:"").join("")});
+S.pos.forEach((p,i)=>{const c=$("#c"+i);c.innerHTML=ico(S.cl[i])+nm(i)+" at "+p+(S.st[i]>1?" · streak "+S.st[i]:"");c.classList.toggle("on",i==T)});
+const m=M[sq-1],h=S.hp[sq-1];$("#stg").innerHTML=`<div id="mon">${art(m[2])}</div><div><h2 class="hd">${m[0]}</h2><div class="hearts" aria-label="${h} of ${m[1]} HP">${"♥".repeat(h)}${"<s>♥</s>".repeat(m[1]-h)}</div></div>`;
+$("#log").innerHTML=S.log.slice(0,3).map(l=>`<li>${l}</li>`).join("")}
+const log=t=>{S.log.unshift(t);paint()};
+function beginTurn(){const T=S.turn;while(S.hp[S.pos[T]-1]==0&&S.pos[T]<15)S.pos[T]++;paint();const sq=S.pos[T],m=M[sq-1];
+act(`<p style="margin-top:0"><b>${nm(T)}</b> faces the ${m[0]} on square ${sq}. Answer up to 3 quest cards to hurt it.</p><button class="btn" onclick="draw()">Draw a quest card</button>`)}
+function draw(){if(!S.deck.length)S.deck=shuffle(Q.map((_,i)=>i));S.qi=S.deck.pop();const q=Q[S.qi],t=TN[q[0]],boss=q[1][0]=="B";
+act(`<div class="qh" style="background:${boss?"#f2b134":t[1]};color:${boss?"#2b1b12":"#fff"}"><span class="qn">${S.qi+1}</span>${boss?"Boss quest":t[0]}<span style="margin-left:auto;font-size:.9rem">Try ${S.att+1} of 3</span></div><p class="ty">${q[1]}</p><p class="qt">${q[2]}</p>`+(q[3]?q[3].map((o,i)=>`<button class="opt" onclick="ans(${i})"><b style="color:${t[1]}">${"ABC"[i]}</b>${o}</button>`).join(""):`<input id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" placeholder="Type your answer" onkeydown="if(event.key=='Enter')ans()"><button class="btn" onclick="ans()">Check answer</button>`));
+const ti=$("#ti");if(ti)ti.focus()}
+function ans(i){const q=Q[S.qi];let ok;
+if(q[3])ok=i===q[4];else{const v=norm($("#ti").value);if(!v)return;ok=q[4].some(a=>v==norm(a)||(q[1][0]=="C"&&(" "+v+" ").includes(" "+norm(a)+" ")))}
+S.att++;S.tot[S.turn]++;if(ok){S.ok[S.turn]++;S.st[S.turn]++;S.bs[S.turn]=Math.max(S.bs[S.turn],S.st[S.turn]);SF.ok();good()}else{S.st[S.turn]=0;SF.no();pop(S.pos[S.turn],"Miss!");S.wrong++;const a=q[3]?q[3][q[4]]:q[4][0];S.ms.push([nm(S.turn),q[2],a]);act(`<p class="bad">Not quite.</p><p>The answer is <b>${a}</b>.</p><button class="btn" onclick="after()">Continue</button>${q[3]?"":'<br><button class="ghost" onclick="S.wrong--;S.st[S.turn]++;S.ok[S.turn]++;S.ms.pop();good()">Teacher: count my answer as correct</button>'}`)}}
+function dieSvg(v){const p={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]}[v];return`<svg id="die" viewBox="0 0 60 60" role="img" aria-label="Die showing ${v}"><rect x="4" y="4" width="52" height="52" rx="10" fill="#fff" stroke="${ik}" stroke-width="3"/>${p.map(k=>`<circle cx="${18+((k-1)%3)*12}" cy="${18+((k-1)/3|0)*12}" r="4.2" fill="${ik}"/>`).join("")}</svg>`}
+function good(){act(`<p class="good">Correct!${S.st[S.turn]>=3?` <span class="fire">${S.st[S.turn]} in a row! +1 damage</span>`:""}</p><p style="margin:0">Roll the die. The number is the damage.</p><div id="dz">${dieSvg(6)}</div><button class="btn" id="rb" onclick="roll()">Roll the die</button>`)}
+function roll(){$("#rb").disabled=true;const v=1+Math.random()*6|0,sq=S.pos[S.turn],still=matchMedia("(prefers-reduced-motion:reduce)").matches;let k=0;
+const id=setInterval(()=>{k++;$("#dz").innerHTML=dieSvg(k>=(still?1:10)?v:1+Math.random()*6|0);if(k>=(still?1:10)){clearInterval(id);hit(v,sq)}},70)}
+function hit(v,sq){const bn=S.st[S.turn]>=3?1:0,d=Math.min(v+bn,S.hp[sq-1]);S.hp[sq-1]-=d;S.dm[S.turn]+=d;if(S.hp[sq-1]==0)S.kl[S.turn]++;SF.hit();pop(sq,"-"+d);log(`${nm(S.turn)} rolled ${v}: ${d} damage to the ${M[sq-1][0]}.`);const m=$("#mon");m.classList.add("shake");
+const dead=S.hp[sq-1]==0;$("#act").insertAdjacentHTML("beforeend",`<p style="margin:.5rem 0"><b>${d} damage!</b>${bn?" (+1 streak bonus!)":""}${v+bn>d?" (Only "+d+" HP was left.)":""}${dead?" The "+M[sq-1][0]+" is defeated!":""}</p><button class="btn" onclick="after()">Continue</button>`);$("#rb").remove()}
+function after(){const T=S.turn,sq=S.pos[T];
+if(S.hp[sq-1]==0){if(sq==15)return win(T);S.pos[T]++;return end(`${nm(T)} defeated the ${M[sq-1][0]} and moves to square ${S.pos[T]}.`)}
+if(S.att<3){paint();return act(`<p style="margin-top:0">The ${M[sq-1][0]} is still standing with ${S.hp[sq-1]} HP.</p><button class="btn" onclick="draw()">Draw the next quest card</button>`)}
+if(S.wrong==3){S.pos[T]=Math.max(1,sq-1);return end(`${nm(T)} missed all 3 and steps back to square ${S.pos[T]}.`)}
+end(`${nm(T)}’s turn is over. The ${M[sq-1][0]} stays on square ${sq}.`)}
+function end(msg){S.log.unshift(msg);S.turn=(S.turn+1)%S.pos.length;S.att=0;S.wrong=0;paint();
+act(`<p style="margin-top:0">${msg}</p><button class="btn" onclick="beginTurn()">${S.pos.length>1?"Pass to "+nm(S.turn):"Start next turn"}</button>`)}
+function win(T){S.hp[14]=0;paint();SF.win();conf();const o=$("#ov");o.style.display="grid";o.innerHTML=`<div class="pn"><h1 style="color:var(--gd);text-shadow:2px 3px 0 var(--ink)">The Dragon is defeated!</h1><div style="width:9rem;margin:auto">${art("dragon")}</div><p class="hd" style="font-size:1.6rem;margin:.5rem 0">${nm(T)} is the Dungeon Champion!</p>${res(T)}<button class="btn" style="margin-top:1rem" onclick="location.reload()">Play again</button></div>`}
+</script></body></html>
